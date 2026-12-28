@@ -4,7 +4,7 @@
   "description": "TypeScript and JavaScript client for the REST API of the Koha library system: sign-in, paging, typed records, clear errors",
   "keywords": ["koha", "koha-ils", "library", "ils", "rest-api", "api-client", "sdk", "typescript"],
   "license": "MIT",
-  "author": "Babar Junaid",
+  "author": "Koha Solutions",
   "homepage": "https://github.com/kohasolutions/koha-api-client-js#readme",
   "bugs": "https://github.com/kohasolutions/koha-api-client-js/issues",
   "repository": { "type": "git", "url": "git+https://github.com/kohasolutions/koha-api-client-js.git" },

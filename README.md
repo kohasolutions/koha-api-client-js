@@ -1,10 +1,11 @@
 # koha-api-client for TypeScript and JavaScript
 
-Call the REST API of a Koha library system from Node.js. It signs in for you, reads long lists page by page, knows the fields of every
+An open source SDK for the REST API of the Koha library system. It signs in for you, reads long lists page by page, knows the fields of every
 record, and when Koha refuses a request it says why and what to change.
 
 [![Checks](https://github.com/kohasolutions/koha-api-client-js/actions/workflows/ci.yml/badge.svg)](https://github.com/kohasolutions/koha-api-client-js/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/koha-api-client)](https://www.npmjs.com/package/koha-api-client)
+[![Tested on Koha 26.11](https://img.shields.io/badge/tested_on-Koha_26.11-2e7d32)](https://github.com/kohasolutions/koha-api-client-js/blob/main/TESTED.md)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 ## Who this is for
