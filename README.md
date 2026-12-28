@@ -148,6 +148,7 @@ unit tests, and `npm run test:live` the checks on a real Koha (koha-testing-dock
 
 ## Related
 
+- [Show Koha data in your own website or app](https://github.com/kohasolutions/koha-api-spec/blob/main/WHAT-YOU-CAN-SHOW.md): what you can show, with ready examples
 - [Python, TypeScript and PHP side by side](https://github.com/kohasolutions/koha-api-spec/blob/main/COMPARE.md): the same example in each
 - [koha-api-client](https://github.com/kohasolutions/koha-api-client): this SDK for Python, with a command line tool
 - [koha-api-client-php](https://github.com/kohasolutions/koha-api-client-php): this SDK for PHP
