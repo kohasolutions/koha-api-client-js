@@ -1,0 +1,67 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  types:
+    name: types and package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node tools/make-types.mjs && git diff --exit-code src/schemas.ts
+      - run: node tools/sync-about.mjs --check
+      # The packed file, in an empty project that also has none of our settings.
+      - run: |
+          npm run build && npm pack
+          mkdir /tmp/empty && cd /tmp/empty && npm init -y >/dev/null
+          npm install "$GITHUB_WORKSPACE"/koha-api-client-*.tgz typescript@6.0.3 @types/node@22
+          echo "import { Koha, type Schemas } from 'koha-api-client'; const k = new Koha('https://k.example.org'); export const v: Promise<Schemas['patron']> = k.patrons.get(1)" > a.mts
+          npx tsc --strict --noEmit --module nodenext --target es2023 --types node a.mts
+          node -e "import('koha-api-client').then((m) => new m.Koha('https://k.example.org'))"
+          node -e "new (require('koha-api-client').Koha)('https://k.example.org')"
+
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04]
+        node: [22, 24, 26]
+        include:
+          - { os: windows-latest, node: 24 }
+          - { os: macos-latest, node: 24 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  secrets:
+    name: No secrets committed
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # The gitleaks program itself (MIT), pinned and checksum-verified.
+      - name: Scan the whole history for secrets
+        env:
+          GITLEAKS_VERSION: 8.21.2
+          GITLEAKS_SHA256: 5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba
+        run: |
+          curl -fsSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks detect --source . --redact --verbose
