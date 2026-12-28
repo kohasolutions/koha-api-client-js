@@ -16,7 +16,7 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test --test-force-exit --test-timeout=20000 tests/*.test.ts",
     "test:live": "npm run build && node tests/live/run.mjs",
     "types": "node tools/make-types.mjs"
   },
