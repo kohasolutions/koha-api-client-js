@@ -15,6 +15,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-force-exit --test-timeout=20000 tests/*.test.ts",
     "test:live": "npm run build && node tests/live/run.mjs",

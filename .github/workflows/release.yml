@@ -1,0 +1,35 @@
+name: Release
+
+# tools/release.sh pushes the tag after the live test. npm trusts this workflow (Trusted Publisher): no token exists.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm install --global npm@11
+      - run: npm ci
+      - run: test "$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME#v}"
+      - run: npm test
+      # npm lets a new package be linked to a workflow only after its first version, which is published by hand.
+      - run: |
+          if npm view "koha-api-client@${GITHUB_REF_NAME#v}" version 2>/dev/null | grep -q .; then
+            echo "Already on npm"
+          else
+            npm publish
+          fi
