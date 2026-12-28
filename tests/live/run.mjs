@@ -79,6 +79,15 @@ async function scenarios({ Koha, KohaError, contains }, ask, state, folder) {
   const [ids, counts] = [(await all(koha.patrons.list())).map((p) => p.patron_id), await ask('counts')]
   check(`list: every one of the ${ids.length} patrons, each once`, new Set(ids).size === ids.length && ids.length > 200, ids.length)
   check('list: as many as Koha has (another test may be running: at most 4 more or fewer)', Math.abs(counts.borrowers - ids.length) <= 4, counts.borrowers)
+  // Two lists whose number Koha does not tell.
+  const books = (await all(koha.biblios.list({}, { limit: 250 }))).map((b) => b.biblio_id)
+  check('list: 250 records, more than one page, each once', books.length === 250 && new Set(books).size === 250, books.length)
+  const headings = (await all(koha.pages('/authorities', { _order_by: '+authority_id' }))).map((a) => a.authority_id)
+  check(
+    `pages: all ${headings.length} authorities, each once`,
+    counts.auth_header > 100 && new Set(headings).size === headings.length && Math.abs(counts.auth_header - headings.length) <= 2,
+    [counts.auth_header, headings.length],
+  )
   check('get: a record', (await koha.patrons.get(patrons.reader)).cardnumber === `${M}CARD3`)
   error = await refusal(koha.patrons.get(99999999))
   check('get: a missing patron', error.status === 404 && error.reason.includes('Patron not found'), error)

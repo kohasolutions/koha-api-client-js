@@ -153,13 +153,25 @@ export class Koha {
    */
   async *pages<T = unknown>(path: string, params: Params = {}, options: Pick<RequestOptions, 'embed'> = {}): AsyncGenerator<T, void, undefined> {
     const query: Params = { _per_page: PAGE_SIZE, ...params }
+    const size = Number(query._per_page)
+    let before = ''
     for (let page = 1; ; page++) {
       const response = await this.request('GET', path, { ...options, params: { ...query, _page: page } })
       const rows = await json<unknown>(response)
       if (!Array.isArray(rows)) throw new KohaError(`${path} does not give a list.`, 'Ask for it with get().')
-      yield* rows as T[]
       const total = response.headers.get('x-total-count')
-      if (rows.length === 0 || !total || !/^\d+$/.test(total) || page * Number(query._per_page) >= Number(total)) return
+      if (total && /^\d+$/.test(total)) {
+        yield* rows as T[]
+        if (rows.length === 0 || page * size >= Number(total)) return
+        continue
+      }
+      // Koha does not tell the number of some lists, /biblios among them: those end with a page that is not full.
+      // A list that has no pages gives the same rows again.
+      const now = JSON.stringify(rows)
+      if (now === before) return
+      yield* rows as T[]
+      if (rows.length !== size) return
+      before = now
     }
   }
 
