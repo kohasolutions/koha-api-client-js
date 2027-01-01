@@ -15,7 +15,35 @@ installed on the Koha server, and the package itself needs no other package.
 
 **Use it on a server, never in a browser or a phone app.** The key can read patrons, and anyone could take it from there.
 
-## Quick start
+## Step 1: Install Node.js
+
+Skip this if `node --version` prints 22 or higher. Only this step differs between Windows and Ubuntu.
+
+### On Windows
+
+1. Download the **LTS** installer from [nodejs.org](https://nodejs.org/en/download), open it and accept the defaults.
+2. Open a new PowerShell window and check:
+
+   ```powershell
+   node --version
+   ```
+
+If PowerShell says that running scripts is disabled, type `npm.cmd` in place of `npm`.
+
+### On Ubuntu
+
+The Node.js in Ubuntu 24.04 is too old, so take it from [NodeSource](https://github.com/nodesource/distributions):
+
+```bash
+sudo apt install curl
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install nodejs
+node --version
+```
+
+## Step 2: Install the client and read some books
+
+First [switch the API on in Koha](#before-you-start-switch-the-api-on-in-koha) and make a key. Then, in the folder of your project:
 
 ```bash
 npm install koha-api-client
@@ -34,13 +62,35 @@ for await (const book of koha.biblios.list({ title: contains('perl') }, { limit:
 }
 ```
 
+### Run it
+
+Save the code as `books.mjs`. Give it the address of your staff interface and the key, then run it.
+
+On Windows, in PowerShell:
+
+```powershell
+$env:KOHA_URL = "https://staff.library.example.org"
+$env:KOHA_CLIENT_ID = "your client ID"
+$env:KOHA_CLIENT_SECRET = "your secret"
+node books.mjs
+```
+
+On Ubuntu or a Mac:
+
+```bash
+export KOHA_URL="https://staff.library.example.org"
+export KOHA_CLIENT_ID="your client ID"
+export KOHA_CLIENT_SECRET="your secret"
+node books.mjs
+```
+
+It prints:
+
 ```text
 5 Perl best practices / Conway, Damian
 11 CGI programming with Perl / Guelich, Scott.
 13 Programming the Perl DBI / Descartes, Alligator.
 ```
-
-`KOHA_URL` is the address of the staff interface, such as `https://staff.library.example.org`.
 
 ## Before you start: switch the API on in Koha
 
